@@ -21,6 +21,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get("SECRET_KEY", secrets.token_hex(16))
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(BASE_DIR, "queue.db")}'
+
+# --- ADD THIS BLOCK TO FIX THE CRASH ---
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    "connect_args": {"check_same_thread": False},
+    "poolclass": None  
+}
+
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
@@ -669,4 +677,5 @@ if __name__ == "__main__":
         pass
         
     print("Server Starting...")
+
     socketio.run(app, debug=True, host='0.0.0.0', port=5001)
