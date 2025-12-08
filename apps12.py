@@ -35,6 +35,26 @@ db.init_app(app)
 socketio = SocketIO(app, cors_allowed_origins="*")
 register_error_handlers(app)
 register_cli_commands(app)  
+# --- CRITICAL: AUTO-CREATE DATABASE TABLES ---
+with app.app_context():
+    try:
+        db.create_all()
+        print("✅ Database tables created successfully.")
+        
+        # Check if admin exists, if not create default
+        if not AdminUser.query.filter_by(username="admin").first():
+            db.session.add(AdminUser(username="admin", password="admin123", role="admin"))
+            db.session.commit()
+            print("✅ Default admin created.")
+            
+        # Check if config exists
+        if not SystemConfig.query.filter_by(config_key="daily_ticket_limit").first():
+            db.session.add(SystemConfig(config_key="daily_ticket_limit", config_value="300"))
+            db.session.commit()
+    except Exception as e:
+        print(f"❌ Database setup error: {e}")
+# ---------------------------------------------
+
 LAN_IP = socket.gethostbyname(socket.gethostname())
 
 
