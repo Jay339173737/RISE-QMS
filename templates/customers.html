@@ -637,9 +637,9 @@ function closeContact(e) {
     }
 }
 
-/* ---------- Initial Position Check ---------- */
 document.addEventListener("DOMContentLoaded", () => {
     console.log("DOM Loaded, forcing position update...");
+    unlockAudioOnce();
     updatePositionFromDOM();
     setTimeout(updatePositionFromDOM, 500);
 });
@@ -666,4 +666,5 @@ document.addEventListener("DOMContentLoaded", () => {
 </div>
 </div>
 </body>
+
 </html>
